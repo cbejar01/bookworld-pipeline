@@ -1,0 +1,15 @@
+# Données sensibles ou générées
+sales_raw.csv
+bookworld_final.db
+
+# Environnement Python et notebooks
+python_RNCP/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.env
+
+# Fichiers Word (rapport et fichiers temporaires)
+*.docx
+~$*
+~*.tmp
