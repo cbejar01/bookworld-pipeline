@@ -25,19 +25,41 @@ BookWorld est une entreprise fictive de vente de livres en ligne. Ce projet cons
 
 ## Installation
 
-1. Cloner le dépôt (au choix : HTTPS ou SSH) :
+Les commandes de ce README se tapent dans un **terminal**. Sous Windows, utilisez
+**Git Bash**, installé avec Git. Pour l'ouvrir : menu Démarrer, tapez « Git Bash ».
+Sous macOS ou Linux, utilisez le terminal habituel.
+
+1. Choisir le dossier dans lequel le projet sera téléchargé, par exemple `Documents`,
+   et s'y placer :
+
+```bash
+cd ~/Documents
+```
+
+2. Cloner le dépôt. Cela crée un dossier `bookworld-pipeline` dans le dossier courant.
+   Au choix, en HTTPS ou en SSH :
 
 ```bash
 git clone https://github.com/cbejar01/bookworld-pipeline.git
 # ou, avec une clé SSH déjà enregistrée sur GitHub :
 git clone git@github.com:cbejar01/bookworld-pipeline.git
+```
+
+3. Entrer dans le dossier du projet :
+
+```bash
 cd bookworld-pipeline
 ```
 
-2. Installer les dépendances :
+**Toutes les commandes suivantes (pipeline, API) se lancent depuis ce dossier.**
+
+4. Installer les dépendances :
 
 ```bash
-pip install -r requirements.txt
+pip install -r requirements.txt 
+# ou si cela ne fonctionne pas : 
+python -m pip install -r requirements.txt
+```
 ```
 
 3. Ajouter le fichier `sales_raw.csv` à la racine du projet.
@@ -67,23 +89,21 @@ python -c "import secrets; print(secrets.token_hex(32))"
 
 2. Définir la variable, puis lancer le serveur dans le même terminal :
 
-```bash
-# Git Bash / Linux / macOS
-export API_TOKEN="votre_token"
-python api.py
-```
-
-```powershell
-# PowerShell
-$env:API_TOKEN="votre_token"
-python api.py
-```
-
-L'API est alors disponible sur `http://127.0.0.1:5000`.
+**Le terminal reste occupé tant que le serveur tourne.** Laissez-le ouvert
+et utilisez un **second terminal** pour interroger l'API (section suivante).
 
 ## Utiliser l'API et l'authentification par token
 
+1. Dans un **second terminal**, pendant que l'API tourne.
+
+Choisir le dossier dans lequel se trouve le projet, par exemple `Documents`, et s'y placer :
+
+``` bash
+cd ~/Documents/bookworld-pipeline
+```
+
 Le token doit être envoyé dans l'en-tête HTTP `Authorization`, au format `Bearer <token>`.
+Utilisez le même token que celui défini au démarrage de l'API.
 
 | Endpoint | Méthode | Authentification | Réponse |
 |---|---|---|---|
@@ -96,7 +116,7 @@ Exemple avec `curl` :
 curl -H "Authorization: Bearer votre_token" http://127.0.0.1:5000/sales-by-country
 ```
 
-Exemple avec Python :
+Exemple avec Python (dans un script ou un notebook, pendant que l'API tourne) :
 
 ```python
 import requests
@@ -107,7 +127,6 @@ r = requests.get(
 )
 print(r.status_code, r.json())
 ```
-
 Un navigateur ne peut pas envoyer cet en-tête en saisissant simplement l'adresse : pour tester, utilisez `curl`, Python ou un outil comme Postman ou Thunder Client.
 
 ## Principaux fichiers
