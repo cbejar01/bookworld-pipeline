@@ -40,7 +40,7 @@ MISSING_COUNTRIES = [
 # REQUÊTES SQL
 
 QUERY_COUNTRIES = "SELECT * FROM countries"
-QUERY_CHANNELS_ACTIVE = "SELECT * FROM channels WHERE is_active = 1"
+QUERY_CHANNELS = "SELECT * FROM channels"
 QUERY_CATEGORY_RULES = "SELECT * FROM category_rules"
 
 
@@ -57,16 +57,16 @@ def extract_reference_tables(db_path):
     conn = sqlite3.connect(str(db_path))
     try:
         countries = pd.read_sql_query(QUERY_COUNTRIES, conn)
-        channels_active = pd.read_sql_query(QUERY_CHANNELS_ACTIVE, conn)
+        channels = pd.read_sql_query(QUERY_CHANNELS, conn)
         category_rules = pd.read_sql_query(QUERY_CATEGORY_RULES, conn)
     finally:
         conn.close()   # la connexion est fermée même si une requête échoue
 
-    print("[SQLite] countries: {}, channels_active: {}, category_rules: {}".format(
-        len(countries), len(channels_active), len(category_rules)))
+    print("[SQLite] countries: {}, channels: {}, category_rules: {}".format(
+        len(countries), len(channels), len(category_rules)))
     return {
         "countries": countries,
-        "channels_active": channels_active,
+        "channels": channels,
         "category_rules": category_rules,
     }
 
@@ -116,18 +116,21 @@ def transform(sales, reference, catalogue, fx_rate):
     )
 
     # 3. Jointures : ventes + catalogue (sur le titre), puis ventes + pays
-    sales_full = sales.merge(catalogue, on="book_name", how="left")
+    # validate : erreur si deux livres du catalogue ont le même titre (lignes dupliquées sinon)
+    sales_full = sales.merge(catalogue, on="book_name", how="left", validate="many_to_one")
     if sales_full["price_gbp"].isna().any():
         raise ValueError("Des livres du CSV n'ont pas de prix dans le catalogue.")
-    sales_full = sales_full.merge(countries, on="country_code", how="left")
+    sales_full = sales_full.merge(countries, on="country_code", how="left", validate="many_to_one")
     if sales_full["country_name"].isna().any():
         raise ValueError("Des commandes ont un pays absent du référentiel.")
 
-    # 4. Contrôle : tous les canaux des ventes doivent exister dans channels
-    channels_active = reference["channels_active"]
-    unknown = set(sales_full["channel_code"]) - set(channels_active["channel_code"])
+    # 4. Contrôle : tous les canaux des ventes doivent exister dans channels.
+    # Comme pour les pays, un canal inactif (AFF) est conservé : is_active décrit
+    # l'exploitation actuelle, pas les ventes passées.
+    channels = reference["channels"]
+    unknown = set(sales_full["channel_code"]) - set(channels["channel_code"])
     if unknown:
-        raise ValueError("Canaux inconnus ou inactifs dans les ventes : {}".format(unknown))
+        raise ValueError("Canaux absents du référentiel : {}".format(unknown))
 
     # 5. Revenu net de remise et hors TVA
     sales_full["revenue_gbp"] = (
@@ -156,7 +159,7 @@ def transform(sales, reference, catalogue, fx_rate):
         len(sales_final), len(books), len(sales_by_country)))
     return {
         "countries": countries,
-        "channels": channels_active,
+        "channels": channels,
         "books": books,
         "sales": sales_final,
         "sales_by_country": sales_by_country,

@@ -11,7 +11,14 @@ DB_PATH = BASE_DIR / "bookworld_final.db"
 app = Flask(__name__)
 
 
+class DatabaseNotReady(Exception):
+    """La base finale n'existe pas encore (pipeline non lancé)."""
+
+
 def query_db(sql):
+    # Évite que sqlite3.connect ne crée un fichier vide si le pipeline n'a pas été lancé
+    if not DB_PATH.is_file():
+        raise DatabaseNotReady()
     # Ouvre la base, exécute la requête, renvoie une liste de dictionnaires
     conn = sqlite3.connect(str(DB_PATH))
     conn.row_factory = sqlite3.Row      # permet d'accéder aux colonnes par leur nom
@@ -49,7 +56,12 @@ def sales_by_country():
     error = check_token()
     if error:
         return error
-    data = query_db("SELECT * FROM sales_by_country ORDER BY country_code")
+    try:
+        data = query_db("SELECT * FROM sales_by_country ORDER BY country_code")
+    except DatabaseNotReady:
+        return jsonify({"error": "Base finale introuvable : lancez d'abord python pipeline.py"}), 503
+    except sqlite3.Error:
+        return jsonify({"error": "Base finale illisible : relancez python pipeline.py"}), 500
     return jsonify(data)
 
 

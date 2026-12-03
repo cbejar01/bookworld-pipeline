@@ -10,11 +10,12 @@
 SELECT * FROM countries;
 
 
--- 2. Canaux de vente actifs 
--- Ne garde que les canaux actuellement utilisés (is_active = 1).
--- Le canal AFF (is_active = 0) est exclu.
+-- 2. Canaux de vente
+-- Récupère tous les canaux, actifs ou non, avec leur coût d'acquisition et leur groupe.
+-- Aucun filtre sur is_active, comme pour les pays : ce statut décrit les canaux exploités aujourd'hui,
+-- pas les ventes passées. Une vente passée via AFF (is_active = 0) doit rester rattachée à son canal.
 
-SELECT * FROM channels WHERE is_active = 1;
+SELECT * FROM channels;
 
 -- 3. Règles par catégorie
 -- Récupère le taux de marge et le canal par défaut de chaque catégorie.

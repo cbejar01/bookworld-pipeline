@@ -60,9 +60,8 @@ pip install -r requirements.txt
 # ou si cela ne fonctionne pas : 
 python -m pip install -r requirements.txt
 ```
-```
 
-3. Ajouter le fichier `sales_raw.csv` à la racine du projet.
+5. Ajouter le fichier `sales_raw.csv` à la racine du projet.
    Il n'est **pas versionné** : il contient les noms et prénoms des clients, des données personnelles qui ne doivent pas être publiées. Le fichier `bookworld_reference.db` est, lui, déjà présent dans le dépôt.
 
 ## Exécuter le pipeline
@@ -88,6 +87,20 @@ python -c "import secrets; print(secrets.token_hex(32))"
 ```
 
 2. Définir la variable, puis lancer le serveur dans le même terminal :
+
+```bash
+# Git Bash / Linux / macOS
+export API_TOKEN="votre_token"
+python api.py
+```
+
+```powershell
+# PowerShell
+$env:API_TOKEN="votre_token"
+python api.py
+```
+
+L'API est alors disponible sur `http://127.0.0.1:5000`.
 
 **Le terminal reste occupé tant que le serveur tourne.** Laissez-le ouvert
 et utilisez un **second terminal** pour interroger l'API (section suivante).
@@ -127,6 +140,7 @@ r = requests.get(
 )
 print(r.status_code, r.json())
 ```
+
 Un navigateur ne peut pas envoyer cet en-tête en saisissant simplement l'adresse : pour tester, utilisez `curl`, Python ou un outil comme Postman ou Thunder Client.
 
 ## Principaux fichiers
@@ -149,6 +163,7 @@ Les noms et prénoms des clients sont présents dans les données brutes, mais i
 
 - Pays `NL` : absent du référentiel mais présent dans les ventes. Il est ajouté manuellement (Pays-Bas, EUR, TVA 21 %).
 - Pays `PT` : marqué inactif dans le référentiel, mais conservé car il a réalisé des ventes.
+- Canaux : même règle que pour les pays. Les 4 canaux du référentiel sont conservés (dont `AFF`, inactif), car `is_active` décrit l'exploitation actuelle et non les ventes passées. Le pipeline s'arrête seulement si une vente utilise un canal absent du référentiel.
 - Revenu : prix × quantité × (1 − remise), hors TVA.
 - Le taux de change est celui du jour d'exécution, pas celui de la date de chaque commande.
 - API : un seul token partagé, HTTP sans chiffrement (HTTPS nécessaire en production), mode `debug` à désactiver en production.
